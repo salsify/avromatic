@@ -1,6 +1,6 @@
 # avromatic changelog
 
-# 6.0.2
+# Unreleased
 - Fix coercion of union members that are arrays or maps of unions.
 
 # 6.0.1
