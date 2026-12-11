@@ -493,7 +493,12 @@ The following environment variables configure a run:
 
 ### Releasing
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To install this gem onto your local machine, run `bundle exec rake install`.
+
+Releases are published automatically when the version number in `version.rb`
+changes on `master`. To release a new version, merge a change that updates
+`version.rb` and moves the `# Unreleased` entries in `CHANGELOG.md` under the
+new version.
 
 ## Contributing
 
