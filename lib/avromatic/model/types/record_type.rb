@@ -36,6 +36,20 @@ module Avromatic
           false
         end
 
+        def coerced?(value)
+          value.nil? || value.is_a?(record_class)
+        end
+
+        # Equivalent to value.valid? but avoids the overhead of running ActiveModel validations
+        # when the record class has no custom validations
+        def valid_value?(value)
+          if record_class.only_missing_avro_attributes_validation?
+            value.missing_avro_attributes.empty?
+          else
+            value.valid?
+          end
+        end
+
         def serialize(value, strict)
           if value.nil?
             value

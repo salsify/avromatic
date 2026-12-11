@@ -99,7 +99,9 @@ module Avromatic
         super()
 
         num_valid_keys = 0
-        attribute_definitions.each do |attribute_name, attribute_definition|
+        # Iterating over an Array is significantly faster than iterating over a Hash with YJIT
+        self.class.attribute_definition_list.each do |attribute_definition|
+          attribute_name = attribute_definition.name
           if data.include?(attribute_name)
             num_valid_keys += 1
             value = data.fetch(attribute_name)
@@ -153,6 +155,10 @@ module Avromatic
             end
           end
           define_avro_attributes(avro_schema, generated_methods_module)
+        end
+
+        def attribute_definition_list
+          @attribute_definition_list ||= attribute_definitions.values.freeze
         end
 
         def recursively_immutable?

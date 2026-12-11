@@ -2,6 +2,8 @@
 
 # Unreleased
 - Fix coercion of union members that are arrays or maps of unions.
+- Improve the performance of constructing models, particularly large models with nested records,
+  arrays, maps, and unions.
 
 # 6.0.1
 - Remove `sinatra` as a development dependency
