@@ -1,5 +1,8 @@
 # avromatic changelog
 
+# 6.0.2
+- Fix coercion of union members that are arrays or maps of unions.
+
 # 6.0.1
 - Remove `sinatra` as a development dependency
 

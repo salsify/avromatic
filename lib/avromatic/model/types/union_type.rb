@@ -46,7 +46,7 @@ module Avromatic
         end
 
         def coercible?(input)
-          return true if value.is_a?(Avromatic::IO::UnionDatum)
+          return true if input.is_a?(Avromatic::IO::UnionDatum)
 
           coerced?(input) || member_types.any? do |member_type|
             member_type.coercible?(input)
