@@ -471,6 +471,28 @@ Note: Use of `avromatic/rspec` requires installing the `sinatra` gem for the in-
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
+### Benchmarks
+
+The `benchmarks` directory contains benchmarks for constructing, encoding, and
+decoding large trees of models. Run all of them with `bundle exec rake benchmark`
+or a single one with `bundle exec rake benchmark:<name>`, e.g.
+`bundle exec rake benchmark:model_encoding`. Run `bundle exec rake -T benchmark`
+to list them. The tasks enable YJIT when it's available.
+
+The following environment variables configure a run:
+
+* **BENCHMARKS**: Comma separated list of benchmarks within the file to run, e.g.
+  `BENCHMARKS='avro_raw_value,avro_raw_key'`. Defaults to all of them.
+* **VARIANTS** and **PROPERTIES**: Control the size of the model tree.
+* **WARMUP** and **TIME**: Warmup and measurement time in seconds for each
+  benchmark. Default to 3 and 5.
+* **LABEL**: Saves results to `tmp/benchmarks` and compares them with earlier
+  labeled runs. To measure a change, run the benchmarks on the base branch with
+  `LABEL=master` and then on your branch with `LABEL=pr`. Delete
+  `tmp/benchmarks` to start a new comparison.
+
+### Releasing
+
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
 ## Contributing

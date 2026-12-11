@@ -32,3 +32,17 @@ namespace :avro do
     end
   end
 end
+
+benchmarks = Dir['benchmarks/*.rb'].to_h { |file| [File.basename(file, '.rb'), file] }
+
+namespace :benchmark do
+  benchmarks.each do |name, file|
+    desc "Run the #{name} benchmarks"
+    task name do
+      ruby(*('--yjit' if defined?(RubyVM::YJIT)), file)
+    end
+  end
+end
+
+desc 'Run all benchmarks'
+task benchmark: benchmarks.keys.map { |name| "benchmark:#{name}" }
