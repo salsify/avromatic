@@ -1015,6 +1015,36 @@ describe Avromatic::Model::Builder do
       end
     end
 
+    context "union of records with custom validations" do
+      let(:schema) do
+        Avro::Builder.build_schema do
+          record :validated_sub1 do
+            required :a, :string
+          end
+
+          record :validated_sub2 do
+            required :a, :string
+          end
+
+          record :with_validated_union do
+            required :u, :union, types: [:validated_sub1, :validated_sub2]
+          end
+        end
+      end
+      let(:test_class) { described_class.model(schema: schema) }
+
+      before do
+        described_class.model(schema: schema.fields.first.type.schemas.first) do
+          validates :a, inclusion: { in: ['valid'] }
+        end
+      end
+
+      it "coerces to the first union member that passes the custom validations" do
+        expect(test_class.new(u: { a: 'valid' }).u).to be_an_instance_of(Avromatic.nested_models['validated_sub1'])
+        expect(test_class.new(u: { a: 'invalid' }).u).to be_an_instance_of(Avromatic.nested_models['validated_sub2'])
+      end
+    end
+
     context "union of arrays" do
       let(:schema) do
         Avro::Builder.build_schema do

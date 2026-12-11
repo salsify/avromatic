@@ -24,6 +24,12 @@ module Avromatic
           end
         end
 
+        def coercible?(input)
+          input.nil? || input.equal?(true) || input.equal?(false)
+        end
+
+        alias_method :coerced?, :coercible?
+
         def serialize(value, _strict)
           value
         end

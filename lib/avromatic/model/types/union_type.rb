@@ -92,7 +92,14 @@ module Avromatic
         end
 
         def safe_coerce(member_type, input)
-          member_type.coerce(input) if member_type.coercible?(input)
+          if member_type.is_a?(Avromatic::Model::Types::RecordType)
+            # RecordType#coercible? has to build the record to determine if it's valid so
+            # build it once here rather than once in coercible? and again in coerce
+            result = member_type.coerce(input)
+            result if member_type.valid_value?(result)
+          elsif member_type.coercible?(input)
+            member_type.coerce(input)
+          end
         rescue StandardError
           nil
         end
