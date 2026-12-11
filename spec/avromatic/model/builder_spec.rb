@@ -1045,6 +1045,36 @@ describe Avromatic::Model::Builder do
       end
     end
 
+    context "union of arrays of unions" do
+      let(:schema) do
+        Avro::Builder.build_schema do
+          record :with_array_of_unions_union do
+            required :u, :union, types: [:string, array(union(:int, :string))]
+          end
+        end
+      end
+
+      it "coerces an array that requires coercion to a union member" do
+        instance = test_class.new(u: [1, :a])
+        expect(instance.u).to eq([1, 'a'])
+      end
+    end
+
+    context "union of maps of unions" do
+      let(:schema) do
+        Avro::Builder.build_schema do
+          record :with_map_of_unions_union do
+            required :u, :union, types: [:string, map(union(:int, :string))]
+          end
+        end
+      end
+
+      it "coerces a map that requires coercion to a union member" do
+        instance = test_class.new(u: { a: 1, b: :c })
+        expect(instance.u).to eq('a' => 1, 'b' => 'c')
+      end
+    end
+
     context "union with a custom type" do
       let(:schema) do
         Avro::Builder.build_schema do
