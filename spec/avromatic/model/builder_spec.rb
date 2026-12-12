@@ -600,6 +600,15 @@ describe Avromatic::Model::Builder do
         it "does not coerce a string that is too long to a fixed" do
           expect { test_class.new(fx: '12345678') }.to raise_error(Avromatic::Model::CoercionError)
         end
+
+        it "coerces a multibyte string with the appropriate number of bytes to a fixed" do
+          instance = test_class.new(fx: 'é12345')
+          expect(instance.fx).to eq('é12345')
+        end
+
+        it "does not coerce a multibyte string with too many bytes to a fixed" do
+          expect { test_class.new(fx: 'é123456') }.to raise_error(Avromatic::Model::CoercionError)
+        end
       end
 
       context "integer" do

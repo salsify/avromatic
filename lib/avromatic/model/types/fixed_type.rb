@@ -32,7 +32,7 @@ module Avromatic
         end
 
         def coercible?(input)
-          input.nil? || (input.is_a?(::String) && input.length == size)
+          input.nil? || (input.is_a?(::String) && input.bytesize == size)
         end
 
         alias_method :coerced?, :coercible?

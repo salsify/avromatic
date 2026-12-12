@@ -2,6 +2,9 @@
 
 # Unreleased
 - Fix coercion of union members that are arrays or maps of unions.
+- Fix coercion of `fixed` values to check their size in bytes rather than characters. Multibyte
+  strings with the right number of bytes were rejected, and those with the wrong number of bytes
+  were accepted and then failed to encode.
 
 # 6.0.1
 - Remove `sinatra` as a development dependency
