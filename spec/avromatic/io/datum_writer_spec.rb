@@ -102,6 +102,42 @@ describe Avromatic::IO::DatumWriter do
         end
       end
     end
+
+    context "for an optional union with multiple non-null members" do
+      let(:use_custom_datum_writer) { false }
+      let(:union_schema) do
+        test_class.value_avro_schema.fields.find { |f| f.name == 'string_or_long' }.type
+      end
+      let(:datum) { instance.value_attributes_for_avro['string_or_long'] }
+
+      describe "#write_union" do
+        before { datum_writer.write_union(union_schema, datum, encoder) }
+
+        context "when the datum is nil" do
+          let(:values) { { header: 'foo', message: 1, string_or_long: nil } }
+
+          it "does not call Avro::Schema.validate" do
+            expect(Avro::Schema).not_to have_received(:validate)
+          end
+
+          it "calls write_data to encode the union" do
+            expect(datum_writer).to have_received(:write_data).with(union_schema.schemas[0], nil, encoder)
+          end
+        end
+
+        context "when the datum is not nil" do
+          let(:values) { { header: 'foo', message: 1, string_or_long: 'bar' } }
+
+          it "does not call Avro::Schema.validate for the null member" do
+            expect(Avro::Schema).to have_received(:validate).once
+          end
+
+          it "calls write_data to encode the union" do
+            expect(datum_writer).to have_received(:write_data).with(union_schema.schemas[1], 'bar', encoder)
+          end
+        end
+      end
+    end
   end
 
 end

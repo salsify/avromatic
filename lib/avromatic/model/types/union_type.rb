@@ -85,10 +85,16 @@ module Avromatic
             end
           end
 
-          # TODO: Consider caching the index for each value class
-          member_types.find_index do |member_type|
-            member_type.value_classes.any? { |value_class| value.is_a?(value_class) }
+          # The matching member type only depends on the value's class so cache it
+          member_index_by_value_class.fetch(value.class) do |value_class|
+            member_index_by_value_class[value_class] = member_types.find_index do |member_type|
+              member_type.value_classes.any? { |member_value_class| value.is_a?(member_value_class) }
+            end
           end
+        end
+
+        def member_index_by_value_class
+          @member_index_by_value_class ||= {}
         end
 
         def safe_coerce(member_type, input)

@@ -39,7 +39,9 @@ module Avromatic
       # type, or `subject` if it's provided.
       schema_id = @registry.register(subject || schema.fullname, schema)
 
-      stream = StringIO.new
+      # The following line differs from the parent class to avoid attempting to
+      # transcode every write to UTF-8
+      stream = StringIO.new.binmode
       encoder = Avro::IO::BinaryEncoder.new(stream)
 
       # Always start with the magic byte.
@@ -55,7 +57,9 @@ module Avromatic
       # The actual message comes last.
       writer.write(message, encoder)
 
-      stream.string
+      # The following line differs from the parent class to preserve the encoding
+      # of a non-binary StringIO
+      stream.string.force_encoding(Encoding.default_external)
     end
   end
 end

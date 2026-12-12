@@ -336,6 +336,24 @@ describe Avromatic::Model::RawSerialization do
       expect(decoded).to eq(instance)
     end
 
+    it "returns a String with the default external encoding" do
+      expect(instance.avro_raw_value.encoding).to eq(Encoding.default_external)
+    end
+
+    context "with bytes and fixed values that aren't UTF-8 or binary" do
+      let(:test_class) { Avromatic::Model.model(value_schema_name: 'test.primitive_types') }
+      let(:values) do
+        { s: 'a', b: 'héllo'.encode('ISO-8859-1'), tf: true, i: 1, l: 2, f: 1.5, d: 2.5, n: nil,
+          fx: 'héllo!!'.encode('ISO-8859-1'), e: 'A' }
+      end
+
+      it "encodes their bytes unchanged" do
+        decoded = test_class.avro_raw_decode(value: instance.avro_raw_value)
+        expect(decoded.b.b).to eq(values[:b].b)
+        expect(decoded.fx.b).to eq(values[:fx].b)
+      end
+    end
+
     context "with a nested record" do
       let(:schema_name) { 'test.nested_record' }
       let(:values) { { str: 'a', sub: { str: 'b', i: 1 } } }

@@ -2,6 +2,11 @@
 
 # Unreleased
 - Fix coercion of union members that are arrays or maps of unions.
+- Improve the performance of encoding models with `avro_raw_value`, `avro_raw_key`,
+  `avro_message_value`, and `avro_message_key`, particularly large models with nested records,
+  arrays, maps, and unions.
+- Fix encoding `bytes` and `fixed` values whose String encoding isn't UTF-8 or binary, which
+  produced corrupt Avro data.
 
 # 6.0.1
 - Remove `sinatra` as a development dependency
