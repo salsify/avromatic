@@ -31,9 +31,23 @@ module Avromatic
 
         def coercible?(input)
           # TODO: Is there a better way to figure this out?
-          input.nil? || input.is_a?(record_class) || coerce(input).valid?
+          input.nil? || input.is_a?(record_class) || valid_value?(coerce(input))
         rescue StandardError
           false
+        end
+
+        def coerced?(value)
+          value.nil? || value.is_a?(record_class)
+        end
+
+        # Equivalent to value.valid? but avoids the overhead of running ActiveModel validations
+        # when the record class has no custom validations
+        def valid_value?(value)
+          if record_class.only_missing_avro_attributes_validation?
+            value.missing_avro_attributes.empty?
+          else
+            value.valid?
+          end
         end
 
         def serialize(value, strict)

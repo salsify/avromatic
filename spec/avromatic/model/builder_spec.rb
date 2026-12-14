@@ -1024,6 +1024,61 @@ describe Avromatic::Model::Builder do
       end
     end
 
+    context "union of records with custom validations" do
+      let(:schema) do
+        Avro::Builder.build_schema do
+          record :validated_sub1 do
+            required :a, :string
+          end
+
+          record :validated_sub2 do
+            required :a, :string
+          end
+
+          record :with_validated_union do
+            required :u, :union, types: [:validated_sub1, :validated_sub2]
+          end
+        end
+      end
+      let(:test_class) { described_class.model(schema: schema) }
+
+      before do
+        described_class.model(schema: schema.fields.first.type.schemas.first) do
+          validates :a, inclusion: { in: ['valid'] }
+        end
+      end
+
+      it "coerces to the first union member that passes the custom validations" do
+        expect(test_class.new(u: { a: 'valid' }).u).to be_an_instance_of(Avromatic.nested_models['validated_sub1'])
+        expect(test_class.new(u: { a: 'invalid' }).u).to be_an_instance_of(Avromatic.nested_models['validated_sub2'])
+      end
+    end
+
+    context "union of records with missing required attributes" do
+      let(:schema) do
+        Avro::Builder.build_schema do
+          record :a_and_b do
+            required :a, :string
+            required :b, :int
+          end
+
+          record :a_only do
+            required :a, :string
+          end
+
+          record :with_union do
+            required :u, :union, types: [:a_and_b, :a_only]
+          end
+        end
+      end
+      let(:test_class) { described_class.model(schema: schema) }
+
+      it "coerces to the first union member that has all of its required attributes" do
+        expect(test_class.new(u: { a: 'x' }).u).to be_an_instance_of(Avromatic.nested_models['a_only'])
+        expect(test_class.new(u: { a: 'x', b: 1 }).u).to be_an_instance_of(Avromatic.nested_models['a_and_b'])
+      end
+    end
+
     context "union of arrays" do
       let(:schema) do
         Avro::Builder.build_schema do

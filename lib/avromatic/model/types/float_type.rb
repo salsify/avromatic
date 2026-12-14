@@ -31,6 +31,10 @@ module Avromatic
           end
         end
 
+        def coerced?(value)
+          value.nil? || value.is_a?(::Float)
+        end
+
         def serialize(value, _strict)
           value
         end

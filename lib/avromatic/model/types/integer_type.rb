@@ -10,8 +10,11 @@ module Avromatic
 
         MAX_RANGE = 2**31
 
+        MIN_VALUE = -MAX_RANGE
+        MAX_VALUE = MAX_RANGE - 1
+
         def self.in_range?(value)
-          value.is_a?(::Integer) && value.between?(-MAX_RANGE, MAX_RANGE - 1)
+          value.is_a?(::Integer) && value.between?(MIN_VALUE, MAX_VALUE)
         end
 
         def value_classes

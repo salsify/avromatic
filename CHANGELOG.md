@@ -10,6 +10,8 @@
 - Fix coercion of `fixed` values to check their size in bytes rather than characters. Multibyte
   strings with the right number of bytes were rejected, and those with the wrong number of bytes
   were accepted and then failed to encode.
+- Improve the performance of constructing models, particularly large models with nested records,
+  arrays, maps, and unions.
 
 # 6.0.1
 - Remove `sinatra` as a development dependency
