@@ -23,8 +23,6 @@ module Avromatic
       class AttributeDefinition
         attr_reader :name, :name_string, :setter_name, :type, :field, :default, :owner
 
-        delegate :serialize, to: :type
-
         def initialize(owner:, field:, type:)
           @owner = owner
           @field = field
@@ -54,6 +52,12 @@ module Avromatic
 
         def values_immutable?
           @values_immutable
+        end
+
+        # Not implemented with delegate because ActiveSupport's generated method forwards arguments
+        # with ... and rescues NoMethodError, which is significantly slower with YJIT
+        def serialize(value, strict)
+          type.serialize(value, strict)
         end
 
         def coerce(input)
