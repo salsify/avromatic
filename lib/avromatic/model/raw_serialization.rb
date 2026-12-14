@@ -83,15 +83,19 @@ module Avromatic
         private
 
         def avro_hash(field_references, strict: false)
-          field_references.each_with_object(Hash.new) do |field_reference, result|
-            attribute_definition = self.class.attribute_definitions[field_reference.name_sym]
-            value = _attributes[field_reference.name_sym]
+          result = {}
+          attributes = _attributes
+          definitions = self.class.attribute_definitions
+          # Array#each is significantly faster than Enumerable#each_with_object with YJIT
+          field_references.each do |field_reference|
+            attribute_definition = definitions[field_reference.name_sym]
+            value = attributes[field_reference.name_sym]
 
             if value.nil? && !attribute_definition.nullable?
               # We're missing a required attribute so perform an explicit validation to generate
               # a more complete error message
               avro_validate!
-            elsif _attributes.include?(field_reference.name_sym)
+            elsif attributes.include?(field_reference.name_sym)
               begin
                 result[field_reference.name] = attribute_definition.serialize(value, strict)
               rescue Avromatic::Model::ValidationError
@@ -102,13 +106,15 @@ module Avromatic
               end
             end
           end
+          result
         end
 
         def avro_raw_encode(data, key_or_value = :value)
-          stream = StringIO.new
+          # A binary StringIO avoids attempting to transcode every write to UTF-8
+          stream = StringIO.new.binmode
           encoder = Avro::IO::BinaryEncoder.new(stream)
           datum_writer[key_or_value].write(data, encoder)
-          stream.string
+          stream.string.force_encoding(Encoding.default_external)
         end
       end
       include Encode
