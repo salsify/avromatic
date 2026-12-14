@@ -17,8 +17,7 @@ module Avromatic
           index_of_schema = datum.nil? ? 0 : 1
         else
           index_of_schema = writers_schema.schemas.find_index do |schema|
-            # Optimize away expensive validation calls for the common null type
-            schema.type_sym == :null ? datum.nil? : Avro::Schema.validate(schema, datum)
+            Avro::Schema.validate(schema, datum)
           end
         end
 
