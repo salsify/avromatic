@@ -7,6 +7,9 @@
   arrays, maps, and unions.
 - Fix encoding `bytes` and `fixed` values whose String encoding isn't UTF-8 or binary, which
   produced corrupt Avro data.
+- Fix coercion of `fixed` values to check their size in bytes rather than characters. Multibyte
+  strings with the right number of bytes were rejected, and those with the wrong number of bytes
+  were accepted and then failed to encode.
 
 # 6.0.1
 - Remove `sinatra` as a development dependency
